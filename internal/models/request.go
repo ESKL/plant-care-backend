@@ -21,6 +21,7 @@ type UserUpdateRequest struct {
 	Email     string `json:"email" binding:"omitempty,email"`
 	FirstName string `json:"first_name"`
 	LastName  string `json:"last_name"`
+	Role      string `json:"role" binding:"omitempty,oneof=admin user moderator"` // ✅ Можно обновить роль
 }
 
 // UserPlantCreateRequest represents request body for adding a plant to user's collection

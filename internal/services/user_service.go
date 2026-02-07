@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+
 	"github.com/ESKL/plant-care-backend/internal/models"
 	"github.com/ESKL/plant-care-backend/internal/repository"
 	"golang.org/x/crypto/bcrypt"
@@ -21,6 +22,10 @@ func (s *UserService) CreateUser(user *models.User) error {
 		return err
 	}
 	user.Password = string(hashedPassword)
+	// Устанавливаем роль по умолчанию, если не указана
+	if user.Role == "" {
+		user.Role = "user"
+	}
 	return s.repo.Create(user)
 }
 

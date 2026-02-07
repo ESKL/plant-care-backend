@@ -12,4 +12,5 @@ type User struct {
 	LastName  string    `json:"last_name" db:"last_name"`
 	Password  string    `json:"-" db:"password"` // Не отправляем пароль в JSON
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
+	Role      string    `json:"role" db:"role"`
 }

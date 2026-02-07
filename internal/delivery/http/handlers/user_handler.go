@@ -17,41 +17,6 @@ func NewUserHandler(service *services.UserService) *UserHandler {
 	return &UserHandler{service: service}
 }
 
-// Register godoc
-// @Summary Register a new user
-// @Description Register a new user account
-// @Tags users
-// @Accept json
-// @Produce json
-// @Param user body models.UserRegisterRequest true "User registration data"
-// @Success 201 {object} map[string]interface{}
-// @Failure 400 {object} map[string]string
-// @Router /register [post]
-func (h *UserHandler) Register(c *gin.Context) {
-	var input models.UserRegisterRequest
-
-	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	user := &models.User{
-		Username:  input.Username,
-		Email:     input.Email,
-		Password:  input.Password,
-		FirstName: input.FirstName,
-		LastName:  input.LastName,
-	}
-
-	err := h.service.CreateUser(user)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not create user"})
-		return
-	}
-
-	c.JSON(http.StatusCreated, gin.H{"message": "User created", "id": user.ID})
-}
-
 // Login godoc
 // @Summary Login a user
 // @Description Authenticate user and return JWT token
@@ -169,4 +134,40 @@ func (h *UserHandler) DeleteAccount(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "User deleted"})
+}
+
+// Register godoc
+// @Summary Register a new user
+// @Description Register a new user account
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param user body models.UserRegisterRequest true "User registration data"
+// @Success 201 {object} map[string]interface{}
+// @Failure 400 {object} map[string]string
+// @Router /register [post]
+func (h *UserHandler) Register(c *gin.Context) {
+	var input models.UserRegisterRequest
+
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	user := &models.User{
+		Username:  input.Username,
+		Email:     input.Email,
+		Password:  input.Password,
+		FirstName: input.FirstName,
+		LastName:  input.LastName,
+		Role:      "user",
+	}
+
+	err := h.service.CreateUser(user)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not create user"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{"message": "User created", "id": user.ID})
 }

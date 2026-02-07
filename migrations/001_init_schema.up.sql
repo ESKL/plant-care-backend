@@ -5,6 +5,7 @@ CREATE TABLE users (
                        first_name VARCHAR(50),
                        last_name VARCHAR(50),
                        password VARCHAR(255) NOT NULL,
+                       role VARCHAR(20),
                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

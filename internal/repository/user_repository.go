@@ -15,10 +15,10 @@ func NewUserRepository(db *sqlx.DB) *UserRepository {
 
 func (r *UserRepository) Create(user *models.User) error {
 	query := `
-		INSERT INTO users (username, email, first_name, last_name, password)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO users (username, email, first_name, last_name, password, role)
+		VALUES ($1, $2, $3, $4, $5, $6)
 		RETURNING id, created_at`
-	return r.db.QueryRow(query, user.Username, user.Email, user.FirstName, user.LastName, user.Password).
+	return r.db.QueryRow(query, user.Username, user.Email, user.FirstName, user.LastName, user.Password, user.Role).
 		Scan(&user.ID, &user.CreatedAt)
 }
 
@@ -44,9 +44,9 @@ func (r *UserRepository) GetByEmail(email string) (*models.User, error) {
 func (r *UserRepository) Update(user *models.User) error {
 	query := `
 		UPDATE users
-		SET username = $1, email = $2, first_name = $3, last_name = $4
-		WHERE id = $5`
-	_, err := r.db.Exec(query, user.Username, user.Email, user.FirstName, user.LastName, user.ID)
+		SET username = $1, email = $2, first_name = $3, last_name = $4, role = $5
+		WHERE id = $6`
+	_, err := r.db.Exec(query, user.Username, user.Email, user.FirstName, user.LastName, user.Role, user.ID)
 	return err
 }
 

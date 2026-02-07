@@ -1,4 +1,3 @@
-basePath: /api
 definitions:
   models.Notification:
     properties:
@@ -36,6 +35,33 @@ definitions:
         description: Интервал полива в днях
         type: integer
     type: object
+  models.PlantLibraryCreateRequest:
+    properties:
+      care_difficulty:
+        enum:
+        - easy
+        - medium
+        - hard
+        type: string
+      description:
+        type: string
+      image_url:
+        type: string
+      light_preference:
+        enum:
+        - sun
+        - shade
+        type: string
+      name:
+        type: string
+      watering_interval:
+        type: integer
+    required:
+    - care_difficulty
+    - light_preference
+    - name
+    - watering_interval
+    type: object
   models.User:
     properties:
       created_at:
@@ -47,6 +73,8 @@ definitions:
       id:
         type: integer
       last_name:
+        type: string
+      role:
         type: string
       username:
         type: string
@@ -117,23 +145,62 @@ definitions:
         type: string
       last_name:
         type: string
+      role:
+        description: ✅ Можно обновить роль
+        enum:
+        - admin
+        - user
+        - moderator
+        type: string
       username:
         type: string
     type: object
-host: localhost:8080
 info:
-  contact:
-    email: support@swagger.io
-    name: API Support
-    url: http://www.swagger.io/support
-  description: API server for plant care application
-  license:
-    name: Apache 2.0
-    url: http://www.apache.org/licenses/LICENSE-2.0.html
-  termsOfService: http://swagger.io/terms/
-  title: Plant Care API
-  version: "1.0"
+  contact: {}
 paths:
+  /admin/add-plant:
+    post:
+      consumes:
+      - application/json
+      description: Add a new plant to the public library
+      parameters:
+      - description: Plant data
+        in: body
+        name: plant
+        required: true
+        schema:
+          $ref: '#/definitions/models.PlantLibraryCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Add a plant to library
+      tags:
+      - admin
   /login:
     post:
       consumes:

@@ -39,4 +39,11 @@ func SetupRoutes(
 
 		protected.GET("/notifications/unread", notificationHandler.GetUnreadNotifications)
 	}
+
+	// Admin routes
+	admin := r.Group("/api/admin")
+	admin.Use(middleware.AuthMiddleware()) // или AdminOnly() если реализовано
+	{
+		admin.POST("/add-plant", plantLibHandler.AddPlantToLibrary)
+	}
 }
