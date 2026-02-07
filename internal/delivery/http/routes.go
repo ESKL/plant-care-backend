@@ -35,9 +35,12 @@ func SetupRoutes(
 
 		protected.GET("/my-plants", userPlantHandler.GetUserPlants)
 		protected.POST("/my-plants", userPlantHandler.AddPlant)
+		protected.PUT("/my-plants/:id", userPlantHandler.UpdateUserPlant)
+		protected.DELETE("/my-plants/:id", userPlantHandler.DeleteUserPlant)
 		protected.POST("/water-plant/:id", userPlantHandler.WaterPlant)
 
 		protected.GET("/notifications/unread", notificationHandler.GetUnreadNotifications)
+
 	}
 
 	// Admin routes
@@ -45,5 +48,7 @@ func SetupRoutes(
 	admin.Use(middleware.AuthMiddleware()) // или AdminOnly() если реализовано
 	{
 		admin.POST("/add-plant", plantLibHandler.AddPlantToLibrary)
+		admin.PUT("/plant/:id", plantLibHandler.UpdatePlantInLibrary)
+		admin.DELETE("/plant/:id", plantLibHandler.DeletePlantFromLibrary)
 	}
 }

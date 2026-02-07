@@ -24,3 +24,11 @@ func (s *PlantLibraryService) GetPlantByID(id uint) (*models.PlantLibrary, error
 func (s *PlantLibraryService) CreatePlant(plant *models.PlantLibrary) error {
 	return s.repo.Create(plant)
 }
+
+func (s *PlantLibraryService) UpdatePlant(plant *models.PlantLibrary) error {
+	return s.repo.Update(plant)
+}
+
+func (s *PlantLibraryService) DeletePlant(id uint) error {
+	return s.repo.Delete(id)
+}

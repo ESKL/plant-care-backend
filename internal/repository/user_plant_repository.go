@@ -45,3 +45,30 @@ func (r *UserPlantRepository) GetAllWithLastWatered() ([]models.UserPlant, error
 	err := r.db.Select(&userPlants, "SELECT * FROM user_plants")
 	return userPlants, err
 }
+
+// Update обновляет растение в личной коллекции
+func (r *UserPlantRepository) Update(userPlant *models.UserPlant) error {
+	query := `
+		UPDATE user_plants
+		SET custom_name = $1, image_url = $2
+		WHERE id = $3 AND user_id = $4`
+	_, err := r.db.Exec(query, userPlant.CustomName, userPlant.ImageURL, userPlant.ID, userPlant.UserID)
+	return err
+}
+
+// Delete удаляет растение из личной коллекции
+func (r *UserPlantRepository) Delete(id uint) error {
+	query := "DELETE FROM user_plants WHERE id = $1"
+	_, err := r.db.Exec(query, id)
+	return err
+}
+
+// GetByID возвращает растение по ID
+func (r *UserPlantRepository) GetByID(id uint) (*models.UserPlant, error) {
+	var userPlant models.UserPlant
+	err := r.db.Get(&userPlant, "SELECT * FROM user_plants WHERE id = $1", id)
+	if err != nil {
+		return nil, err
+	}
+	return &userPlant, nil
+}

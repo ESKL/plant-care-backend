@@ -37,3 +37,21 @@ func (r *PlantLibraryRepository) Create(plant *models.PlantLibrary) error {
 		plant.Name, plant.Description, plant.WateringInterval, plant.CareDifficulty, plant.LightPreference, plant.ImageURL,
 	).Scan(&plant.ID)
 }
+
+// Update обновляет растение в библиотеке
+func (r *PlantLibraryRepository) Update(plant *models.PlantLibrary) error {
+	query := `
+		UPDATE plant_library
+		SET name = $1, description = $2, watering_interval = $3, care_difficulty = $4, light_preference = $5, image_url = $6
+		WHERE id = $7`
+	_, err := r.db.Exec(query,
+		plant.Name, plant.Description, plant.WateringInterval, plant.CareDifficulty, plant.LightPreference, plant.ImageURL, plant.ID)
+	return err
+}
+
+// Delete удаляет растение из библиотеки
+func (r *PlantLibraryRepository) Delete(id uint) error {
+	query := "DELETE FROM plant_library WHERE id = $1"
+	_, err := r.db.Exec(query, id)
+	return err
+}

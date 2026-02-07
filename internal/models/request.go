@@ -40,3 +40,9 @@ type PlantLibraryCreateRequest struct {
 	LightPreference  string `json:"light_preference" binding:"required,oneof=sun shade"`
 	ImageURL         string `json:"image_url"`
 }
+
+// UserPlantUpdateRequest represents request body for updating a plant in user's collection
+type UserPlantUpdateRequest struct {
+	CustomName string `json:"custom_name"`
+	ImageURL   string `json:"image_url"`
+}

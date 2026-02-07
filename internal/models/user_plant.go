@@ -12,4 +12,5 @@ type UserPlant struct {
 	ImageURL       string     `json:"image_url,omitempty" db:"image_url"`
 	LastWateredAt  *time.Time `json:"last_watered_at,omitempty" db:"last_watered_at"` // Последний полив
 	CreatedAt      time.Time  `json:"created_at" db:"created_at"`
+	DaysUntilWater int        `json:"days_until_water,omitempty" db:"-"`
 }

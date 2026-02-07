@@ -96,6 +96,8 @@ definitions:
       custom_name:
         description: Пользовательское имя растения
         type: string
+      days_until_water:
+        type: integer
       id:
         type: integer
       image_url:
@@ -118,6 +120,13 @@ definitions:
         type: integer
     required:
     - plant_library_id
+    type: object
+  models.UserPlantUpdateRequest:
+    properties:
+      custom_name:
+        type: string
+      image_url:
+        type: string
     type: object
   models.UserRegisterRequest:
     properties:
@@ -199,6 +208,95 @@ paths:
       security:
       - BearerAuth: []
       summary: Add a plant to library
+      tags:
+      - admin
+  /admin/plant/{id}:
+    delete:
+      description: Remove a plant from the public library
+      parameters:
+      - description: Plant Library ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete a plant from library
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      description: Update a plant in the public library
+      parameters:
+      - description: Plant Library ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated plant data
+        in: body
+        name: plant
+        required: true
+        schema:
+          $ref: '#/definitions/models.PlantLibraryCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update a plant in library
       tags:
       - admin
   /login:
@@ -307,6 +405,94 @@ paths:
       security:
       - BearerAuth: []
       summary: Add plant to user's collection
+      tags:
+      - user-plants
+  /my-plants/{id}:
+    delete:
+      description: Remove a plant from user's personal collection
+      parameters:
+      - description: User Plant ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete a plant from user's collection
+      tags:
+      - user-plants
+    put:
+      consumes:
+      - application/json
+      description: Update custom name or image of a plant in user's collection
+      parameters:
+      - description: User Plant ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated plant data
+        in: body
+        name: plant
+        schema:
+          $ref: '#/definitions/models.UserPlantUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update a plant in user's collection
       tags:
       - user-plants
   /notifications/unread:

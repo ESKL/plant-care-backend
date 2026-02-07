@@ -37,7 +37,42 @@ func (s *UserPlantService) AddPlantToUserCollection(userPlant *models.UserPlant)
 }
 
 func (s *UserPlantService) GetUserPlants(userID uint) ([]models.UserPlant, error) {
-	return s.repo.GetByUserID(userID)
+	plants, err := s.repo.GetByUserID(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Вычисляем DaysUntilWater для каждого растения
+	for i := range plants {
+		plant := &plants[i]
+
+		libPlant, err := s.libRepo.GetByID(plant.PlantLibraryID)
+		if err != nil {
+			continue // пропускаем, если не удалось получить растение из библиотеки
+		}
+
+		// Вычисляем количество дней до полива
+		days := s.calculateDaysUntilWater(plant.LastWateredAt, libPlant.WateringInterval)
+		plant.DaysUntilWater = days
+	}
+
+	return plants, nil
+}
+
+// calculateDaysUntilWater возвращает количество дней до полива
+func (s *UserPlantService) calculateDaysUntilWater(lastWatered *time.Time, interval int) int {
+	if lastWatered == nil {
+		return 0 // или interval, если никогда не поливалось
+	}
+
+	nextWaterDate := lastWatered.Add(time.Duration(interval) * 24 * time.Hour)
+	daysLeft := int(nextWaterDate.Sub(time.Now()).Hours() / 24)
+
+	if daysLeft < 0 {
+		return 0 // если уже пора поливать
+	}
+
+	return daysLeft
 }
 
 func (s *UserPlantService) WaterPlant(userPlantID uint) error {
@@ -52,4 +87,23 @@ func (s *UserPlantService) WaterPlant(userPlantID uint) error {
 		WateredAt:   now,
 	}
 	return s.logRepo.Create(logEntry)
+}
+
+// UpdateUserPlant обновляет растение в личной коллекции
+func (s *UserPlantService) UpdateUserPlant(userPlant *models.UserPlant) error {
+	return s.repo.Update(userPlant) // нужно добавить в репозиторий
+}
+
+// DeleteUserPlant удаляет растение из личной коллекции
+func (s *UserPlantService) DeleteUserPlant(id, userID uint) error {
+	// Проверим, принадлежит ли растение пользователю
+	plant, err := s.repo.GetByID(id)
+	if err != nil {
+		return err
+	}
+	if plant.UserID != userID {
+		return errors.New("you can only delete your own plants")
+	}
+
+	return s.repo.Delete(id)
 }
